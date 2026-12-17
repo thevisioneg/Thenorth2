@@ -78,17 +78,15 @@
       newBtn.disabled = true;
       newBtn.textContent = ar ? "جاري تسجيل الطلب..." : "Placing order...";
 
-      fetch(SHEET_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify({
-          name: nameVal,
-          phone: phoneVal,
-          product: lines.join("; "),
-          details: details,
-          total: total + " EGP"
-        })
-      }).then(function () {
+      var reqUrl = SHEET_URL
+        + "?action=add"
+        + "&name=" + encodeURIComponent(nameVal)
+        + "&phone=" + encodeURIComponent(phoneVal)
+        + "&product=" + encodeURIComponent(lines.join("; "))
+        + "&details=" + encodeURIComponent(details)
+        + "&total=" + encodeURIComponent(total + " EGP");
+
+      fetch(reqUrl).then(function () {
         localStorage.setItem("tn2_cart", "[]");
         cl.innerHTML = "";
         cf.innerHTML = "";
@@ -102,8 +100,6 @@
     };
   }
 
-  setInterval(patchCheckout, 250);
-})();
   var loadedSheet = false;
   function patchOwnerOrders() {
     var ob = document.getElementById("ob");
@@ -158,4 +154,7 @@
         });
       });
   }
+
+  setInterval(patchCheckout, 250);
   setInterval(patchOwnerOrders, 400);
+})();
