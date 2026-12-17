@@ -84,8 +84,9 @@
         + "&phone=" + encodeURIComponent(phoneVal)
         + "&product=" + encodeURIComponent(lines.join("; "))
         + "&details=" + encodeURIComponent(details)
-        + "&total=" + encodeURIComponent(total + " EGP");
-
+        + "&total=" + encodeURIComponent(total + " EGP")
+        + "&email=" + encodeURIComponent(emailVal)
+        + "&img=" + encodeURIComponent("");
       fetch(reqUrl).then(function () {
         localStorage.setItem("tn2_cart", "[]");
         cl.innerHTML = "";
