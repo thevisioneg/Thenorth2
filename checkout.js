@@ -93,7 +93,9 @@
         cf.innerHTML = "";
         var ok = document.createElement("p");
         ok.className = "msg ok";
-        ok.textContent = (ar ? "تم تسجيل طلبك بنجاح! رقم الطلب: " : "Order confirmed! Order number: ") + orderNo;
+                ok.textContent = (ar
+          ? "تم تسجيل طلبك بنجاح! رقم الطلب: " + orderNo + " — راجع بريدك الإلكتروني (أو مجلد Spam / Promotions)."
+          : "Order confirmed! Order number: " + orderNo + " — check your inbox (or Spam / Promotions folder).");
         cl.appendChild(ok);
         var bc = document.getElementById("bc");
         if (bc) bc.textContent = (ar ? "السلة" : "Cart") + " (0)";
