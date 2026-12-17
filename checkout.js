@@ -40,7 +40,7 @@
     cf.insertBefore(zip, msgEl);
 
         var VISA_LINK = "";
-        var INSTAPAY_INFO = "01152884469 — Your Name (@mezo yehya)";
+        var INSTAPAY_INFO = "01152884469 — (@mezo yehya)";
     var payLabel = document.createElement("label");
     payLabel.textContent = ar ? "طريقة الدفع" : "Payment method";
     var paySelect = document.createElement("select");
@@ -57,6 +57,21 @@
     });
     cf.insertBefore(payLabel, msgEl);
     cf.insertBefore(paySelect, msgEl);
+    var payHint = document.createElement("p");
+    payHint.id = "payHint";
+    payHint.style.cssText = "display:none;margin:.5rem 0;padding:.6rem .75rem;background:#f4f8ff;border:1px solid #cfe0ff;font-size:.88rem;color:#081a3d";
+    cf.insertBefore(payHint, msgEl);
+
+    function updatePayHint() {
+      if (paySelect.value === "instapay") {
+        payHint.style.display = "block";
+        payHint.textContent = (ar ? "InstaPay / المحفظة: " : "InstaPay / Wallet: ") + INSTAPAY_INFO;
+      } else {
+        payHint.style.display = "none";
+      }
+    }
+    paySelect.addEventListener("change", updatePayHint);
+    updatePayHint();
 
     var oldBtn = cf.querySelector("button.btn.solid");
     var newBtn = oldBtn.cloneNode(true);
