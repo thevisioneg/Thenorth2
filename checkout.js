@@ -1,5 +1,5 @@
 (function () {
-  var SHEET_URL = "https://google.com";
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbyQTZZsmZw1JvP4s2-4nGKn6zENirLFZlKTyGSzxh5P1-_jr5JTW6mSaCTUo2WA3zzP/exec;"
 
   function patchCheckout() {
     var cf = document.getElementById("cf");
