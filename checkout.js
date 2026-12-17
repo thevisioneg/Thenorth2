@@ -109,35 +109,102 @@
       var orderNo = "TN-" + Date.now().toString().slice(-6);
             var payText = paySelect.options[paySelect.selectedIndex].text;
       var details = orderNo + " | Payment: " + payText + " | Email: " + emailVal + " | Address: " + addrVal + ", " + cityVal + " | Postal: " + zipVal;
+        var oldBox = document.getElementById("orderReviewBox");
+      if (oldBox) oldBox.remove();
 
-      newBtn.disabled = true;
-      newBtn.textContent = ar ? "جاري تسجيل الطلب..." : "Placing order...";
+      var review = document.createElement("div");
+      review.id = "orderReviewBox";
+      review.style.cssText = "margin-top:.8rem;padding:.9rem;background:#f4f8ff;border:1px solid #1b4fd8;color:#081a3d;font-size:.88rem;line-height:1.6";
 
-      var reqUrl = SHEET_URL
-        + "?action=add"
-        + "&name=" + encodeURIComponent(nameVal)
-        + "&phone=" + encodeURIComponent(phoneVal)
-        + "&product=" + encodeURIComponent(lines.join("; "))
-        + "&details=" + encodeURIComponent(details)
-        + "&total=" + encodeURIComponent(total + " EGP")
-        + "&email=" + encodeURIComponent(emailVal)
-        + "&img=" + encodeURIComponent("");
-      fetch(reqUrl).then(function () {
-        localStorage.setItem("tn2_cart", "[]");
-        cl.innerHTML = "";
-        cf.innerHTML = "";
-        var ok = document.createElement("p");
-        ok.className = "msg ok";
-                ok.textContent = (ar
-          ? "تم تسجيل طلبك بنجاح! رقم الطلب: " + orderNo + " — راجع بريدك الإلكتروني (أو مجلد Spam / Promotions)."
-          : "Order confirmed! Order number: " + orderNo + " — check your inbox (or Spam / Promotions folder).");
-        cl.appendChild(ok);
-                if (paySelect.value === "visa" && VISA_LINK) {
-          window.open(VISA_LINK, "_blank", "noopener");
-        }
-        var bc = document.getElementById("bc");
-        if (bc) bc.textContent = (ar ? "السلة" : "Cart") + " (0)";
-      });
+      var titleEl = document.createElement("b");
+      titleEl.textContent = ar ? "مراجعة وتأكيد الطلب (" + orderNo + ")" : "Review & Confirm Order (" + orderNo + ")";
+      review.appendChild(titleEl);
+
+      var infoEl = document.createElement("p");
+      infoEl.style.margin = ".5rem 0 .8rem";
+      infoEl.style.whiteSpace = "pre-line";
+      infoEl.textContent =
+        (ar ? "المنتجات: " : "Product: ") + lines.join(", ") + "\n" +
+        (ar ? "الإجمالي: " : "Total: ") + total + " EGP\n" +
+        (ar ? "الاسم: " : "Name: ") + nameVal + "\n" +
+        (ar ? "الهاتف: " : "Phone: ") + phoneVal + "\n" +
+        (ar ? "البريد: " : "Email: ") + emailVal + "\n" +
+        (ar ? "العنوان: " : "Address: ") + addrVal + ", " + cityVal + " (" + zipVal + ")\n" +
+        (ar ? "الدفع: " : "Payment: ") + payText;
+      review.appendChild(infoEl);
+
+      var actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:.5rem;flex-wrap:wrap";
+
+      var confirmBtn = document.createElement("button");
+      confirmBtn.type = "button";
+      confirmBtn.className = "btn solid";
+      confirmBtn.style.padding = ".5rem 1rem";
+      confirmBtn.textContent = ar ? "تأكيد" : "Confirm";
+
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "x";
+      cancelBtn.style.padding = ".5rem 1rem";
+      cancelBtn.textContent = ar ? "إلغاء" : "Cancel";
+
+      var waText =
+        "The North - " + orderNo + "\n" +
+        "Product: " + lines.join(", ") + "\n" +
+        "Total: " + total + " EGP\n" +
+        "Name: " + nameVal + " | Phone: " + phoneVal + "\n" +
+        "Address: " + addrVal + ", " + cityVal + " (" + zipVal + ")\n" +
+        "Payment: " + payText;
+
+      var contactBtn = document.createElement("a");
+      contactBtn.className = "pill o";
+      contactBtn.target = "_blank";
+      contactBtn.rel = "noopener";
+      contactBtn.href = ["https:/", "wa.me", "201501113511"].join("/") + "?text=" + encodeURIComponent(waText);
+      contactBtn.textContent = ar ? "تواصل معنا" : "Contact us";
+
+      confirmBtn.onclick = function () {
+        confirmBtn.disabled = true;
+        cancelBtn.disabled = true;
+        confirmBtn.textContent = ar ? "جاري التأكيد..." : "Confirming...";
+
+        var reqUrl = SHEET_URL
+          + "?action=add"
+          + "&name=" + encodeURIComponent(nameVal)
+          + "&phone=" + encodeURIComponent(phoneVal)
+          + "&product=" + encodeURIComponent(lines.join("; "))
+          + "&details=" + encodeURIComponent(details)
+          + "&total=" + encodeURIComponent(total + " EGP")
+          + "&email=" + encodeURIComponent(emailVal)
+          + "&img=" + encodeURIComponent("");
+
+        fetch(reqUrl).then(function () {
+          localStorage.setItem("tn2_cart", "[]");
+          cl.innerHTML = "";
+          cf.innerHTML = "";
+          var ok = document.createElement("p");
+          ok.className = "msg ok";
+          ok.textContent = ar
+            ? "تم تأكيد طلبك بنجاح! رقم الطلب: " + orderNo + " — راجع بريدك الإلكتروني (أو مجلد Spam / Promotions)."
+            : "Order confirmed! Order number: " + orderNo + " — check your inbox (or Spam / Promotions folder).";
+          cl.appendChild(ok);
+          var bc = document.getElementById("bc");
+          if (bc) bc.textContent = (ar ? "السلة" : "Cart") + " (0)";
+        });
+      };
+
+      cancelBtn.onclick = function () {
+        review.remove();
+        msgEl.className = "msg";
+        msgEl.textContent = ar ? "تم إلغاء الطلب." : "Order canceled.";
+      };
+
+      actions.appendChild(confirmBtn);
+      actions.appendChild(cancelBtn);
+      actions.appendChild(contactBtn);
+      review.appendChild(actions);
+      cf.appendChild(review);
+
     };
   }
 
