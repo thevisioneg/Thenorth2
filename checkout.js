@@ -40,7 +40,7 @@
     cf.insertBefore(zip, msgEl);
 
         var VISA_LINK = "";
-    var INSTAPAY_INFO = "01152884469";
+        var INSTAPAY_INFO = "01152884469 — Your Name (@mezo yehya)";
     var payLabel = document.createElement("label");
     payLabel.textContent = ar ? "طريقة الدفع" : "Payment method";
     var paySelect = document.createElement("select");
