@@ -104,3 +104,58 @@
 
   setInterval(patchCheckout, 250);
 })();
+  var loadedSheet = false;
+  function patchOwnerOrders() {
+    var ob = document.getElementById("ob");
+    var panel = document.getElementById("panel");
+    if (!ob || !panel || panel.style.display === "none") return;
+    if (!document.getElementById("on")) {
+      loadedSheet = false;
+      return;
+    }
+    if (loadedSheet) return;
+    loadedSheet = true;
+
+    var wrap = document.createElement("div");
+    wrap.style.marginBottom = "1.2rem";
+    wrap.innerHTML = "<p class='empty'>Loading sheet orders...</p>";
+    ob.insertBefore(wrap, ob.firstChild);
+
+    fetch(SHEET_URL)
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        wrap.innerHTML = "";
+        if (!rows || !rows.length) {
+          wrap.innerHTML = "<p class='empty'>No orders yet.</p>";
+          return;
+        }
+        rows.slice().reverse().forEach(function (it) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var info = document.createElement("b");
+          info.textContent = (it.Name || "Client") + " — " + (it.Phone || "");
+          var s1 = document.createElement("small");
+          s1.textContent = (it.Product || "") + (it.Total ? " · " + it.Total : "");
+          var s2 = document.createElement("small");
+          s2.textContent = (it.Details || "") + (it.Date ? " · " + it.Date : "");
+          info.appendChild(s1);
+          info.appendChild(s2);
+          row.appendChild(info);
+
+          var digits = String(it.Phone || "").replace(/\D/g, "");
+          if (digits.indexOf("0") === 0) digits = "2" + digits;
+          else if (digits && digits.indexOf("20") !== 0) digits = "20" + digits;
+          if (digits) {
+            var wa = document.createElement("a");
+            wa.className = "pill";
+            wa.target = "_blank";
+            wa.rel = "noopener";
+            wa.href = ["https:/", "wa.me", digits].join("/");
+            wa.textContent = "WhatsApp";
+            row.appendChild(wa);
+          }
+          wrap.appendChild(row);
+        });
+      });
+  }
+  setInterval(patchOwnerOrders, 400);
