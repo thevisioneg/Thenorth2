@@ -38,6 +38,23 @@
     cf.insertBefore(city, msgEl);
     cf.insertBefore(zipLabel, msgEl);
     cf.insertBefore(zip, msgEl);
+    var VISA_LINK = "";
+    var payLabel = document.createElement("label");
+    payLabel.textContent = ar ? "طريقة الدفع" : "Payment method";
+    var paySelect = document.createElement("select");
+    paySelect.id = "pm";
+    [
+      ["cod", ar ? "الدفع عند الاستلام (Cash on Delivery)" : "Cash on Delivery"],
+      ["visa", ar ? "بطاقة بنكية (Visa / Mastercard)" : "Visa / Mastercard"],
+      ["instapay", ar ? "إنستاباي / محفظة إلكترونية" : "InstaPay / Mobile Wallet"]
+    ].forEach(function (opt) {
+      var o = document.createElement("option");
+      o.value = opt[0];
+      o.textContent = opt[1];
+      paySelect.appendChild(o);
+    });
+    cf.insertBefore(payLabel, msgEl);
+    cf.insertBefore(paySelect, msgEl);
 
     var oldBtn = cf.querySelector("button.btn.solid");
     var newBtn = oldBtn.cloneNode(true);
@@ -73,7 +90,8 @@
       }).filter(Boolean);
 
       var orderNo = "TN-" + Date.now().toString().slice(-6);
-      var details = orderNo + " | Email: " + emailVal + " | Address: " + addrVal + ", " + cityVal + " | Postal: " + zipVal;
+            var payText = paySelect.options[paySelect.selectedIndex].text;
+      var details = orderNo + " | Payment: " + payText + " | Email: " + emailVal + " | Address: " + addrVal + ", " + cityVal + " | Postal: " + zipVal;
 
       newBtn.disabled = true;
       newBtn.textContent = ar ? "جاري تسجيل الطلب..." : "Placing order...";
@@ -97,6 +115,9 @@
           ? "تم تسجيل طلبك بنجاح! رقم الطلب: " + orderNo + " — راجع بريدك الإلكتروني (أو مجلد Spam / Promotions)."
           : "Order confirmed! Order number: " + orderNo + " — check your inbox (or Spam / Promotions folder).");
         cl.appendChild(ok);
+                if (paySelect.value === "visa" && VISA_LINK) {
+          window.open(VISA_LINK, "_blank", "noopener");
+        }
         var bc = document.getElementById("bc");
         if (bc) bc.textContent = (ar ? "السلة" : "Cart") + " (0)";
       });
